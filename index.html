@@ -23,10 +23,44 @@ input:checked+span{text-decoration:line-through;opacity:.6}
 a,button{display:block;width:100%;text-align:center;border-radius:16px;padding:14px;margin-top:10px;font:700 19px Mali,sans-serif;text-decoration:none}
 a{background:var(--btn);color:var(--on)}
 button{background:none;border:2px solid var(--ink);color:var(--ink)}
+header{border-radius:0 0 40px 40px}
+.cat{font-size:56px;line-height:1.2;display:inline-block;animation:bob 2s ease-in-out infinite}
+label{border:3px solid #fff6;border-radius:30px;transition:transform .25s cubic-bezier(.3,2,.5,1);animation:in .5s backwards}
+label:nth-of-type(2){animation-delay:.1s}
+label:nth-of-type(3){animation-delay:.2s}
+label:nth-of-type(4){animation-delay:.3s}
+label:active,a:active,button:active{transform:scale(.94)}
+input{appearance:none;margin:0;width:38px;height:38px;border:4px solid var(--btn);border-radius:50%;display:grid;place-items:center}
+input:checked{background:var(--btn);animation:pop .45s}
+input:checked::after{content:"♥";color:var(--on);font-size:22px;line-height:1}
+input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+a,button{border-radius:99px;transition:transform .2s}
+.heart{position:fixed;pointer-events:none;color:#ff4f81;font-size:24px;animation:fly 1.2s ease-out forwards}
+@keyframes bob{50%{transform:translateY(-8px) rotate(6deg)}}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.9)}}
+@keyframes pop{50%{transform:scale(1.4)}}
+@keyframes fly{to{transform:translate(var(--x),-160px) rotate(30deg);opacity:0}}
+.float{position:fixed;bottom:-40px;pointer-events:none;color:#fff;opacity:.8;z-index:1;animation:up 7s linear infinite}
+@keyframes up{50%{transform:translate(24px,-55vh) rotate(20deg)}to{transform:translate(0,-110vh) rotate(-20deg);opacity:0}}
+h1{animation:beat 1.6s ease-in-out infinite}
+a{animation:beat 2s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.float{display:none}*{animation:none!important;transition:none!important}.heart{display:none}}
+header{background:linear-gradient(120deg,var(--top),var(--bg),var(--card),var(--top));background-size:300% 300%;animation:flow 6s ease infinite}
+@keyframes flow{50%{background-position:100% 100%}}
+.bar{position:relative;height:18px;margin:34px 0 0;background:var(--card);border-radius:99px}
+.fill{height:100%;width:0;border-radius:99px;background:repeating-linear-gradient(45deg,#ff4f81 0 12px,#ff86a9 12px 24px);background-size:34px 34px;transition:width .6s cubic-bezier(.3,1.6,.5,1);animation:stripe 1s linear infinite}
+@keyframes stripe{to{background-position:34px 0}}
+.run{position:absolute;bottom:8px;left:0;font-size:32px;line-height:1;transform:translateX(-50%) ;transition:left .6s cubic-bezier(.3,1.6,.5,1)}
+.run span{display:block;animation:bob .7s ease-in-out infinite}
+label{position:relative;overflow:hidden}
+label::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:#fff8;transform:skewX(-20deg);animation:shine 4s infinite;pointer-events:none}
+@keyframes shine{40%,100%{left:120%}}
 </style>
 </head>
 <body>
 <header>
+<div class="cat" aria-hidden="true">🐱</div>
 <h1>โรงแรมท็อปแลนด์</h1>
 <p>ชั้น 6 ขึ้นลิฟท์ ข้าง KFC<br>วันจันทร์ - วันเสาร์<br>09:00น - 16:00น ยกเว้นพักเที่ยง</p>
 </header>
@@ -35,6 +69,7 @@ button{background:none;border:2px solid var(--ink);color:var(--ink)}
 <label><input type="checkbox"><span>สำเนาทะเบียนบ้าน 1 ใบ</span></label>
 <label><input type="checkbox"><span>สำเนาวุฒิการศึกษา 1 ใบ</span></label>
 <label><input type="checkbox"><span>รูปถ่าย 1 นิ้ว 1 ใบ</span></label>
+<div class="bar" aria-hidden="true"><div class="fill"></div><div class="run"><span>🐇</span></div></div>
 <div id="status" aria-live="polite"></div>
 <a href="https://maps.app.goo.gl/1EbGJ46UuWXKzfYq5" target="_blank" rel="noopener">นำทางไปโรงแรม</a>
 <a href="https://maps.app.goo.gl/DjKHTAzfDUFwzT789" target="_blank" rel="noopener">กลับบ้าน</a>
@@ -46,12 +81,38 @@ const boxes=[...document.querySelectorAll('input')],KEY='docs';
 try{const s=JSON.parse(localStorage.getItem(KEY))||[];boxes.forEach((b,i)=>b.checked=!!s[i])}catch(e){}
 function update(){
   const left=boxes.filter(b=>!b.checked).length;
+  const p=(boxes.length-left)/boxes.length*100+'%';
+  document.querySelector('.fill').style.width=p;
+  document.querySelector('.run').style.left=p;
   document.getElementById('status').textContent=left?`ยังขาดอีก ${left} อย่าง`:'ครบแล้ว ออกเดินทางได้เลย';
   try{localStorage.setItem(KEY,JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}
 }
-boxes.forEach(b=>b.onchange=update);
+function hearts(el,n){
+  const r=el.getBoundingClientRect();
+  for(let i=0;i<n;i++){
+    const h=document.createElement('span');
+    h.className='heart';h.textContent='♥';
+    h.style.left=r.left+r.width/2+'px';h.style.top=r.top+'px';
+    h.style.setProperty('--x',(Math.random()*160-80)+'px');
+    h.style.animationDelay=Math.random()*.3+'s';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),1700);
+  }
+}
+boxes.forEach(b=>b.onchange=()=>{
+  update();
+  if(b.checked)hearts(b,boxes.every(x=>x.checked)?30:7);
+});
 document.getElementById('reset').onclick=()=>{boxes.forEach(b=>b.checked=false);update()};
 update();
+for(let i=0;i<12;i++){
+  const f=document.createElement('span');
+  f.className='float';f.textContent=i%3?'♥':'✿';f.setAttribute('aria-hidden','true');
+  f.style.left=Math.random()*92+'%';
+  f.style.fontSize=16+Math.random()*18+'px';
+  f.style.animationDelay=-Math.random()*7+'s';
+  document.body.appendChild(f);
+}
 </script>
 </body>
 </html>
